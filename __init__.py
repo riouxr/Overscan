@@ -6,9 +6,9 @@ original_bg_image_scales = {}
 bl_info = {
     "name": "Overscan Render",
     "author": "Blender Bob ChatGPT",
-    "version": (1, 2, 3),
+    "version": (1, 2, 4),
     "blender": (4, 2, 0),
-    "location": "View3D > Sidebar > Overscan Tab",
+    "location": "Properties > Output > Overscan",
     "description": "Adjust render size with various options, modify camera attributes, and handle safe areas",
     "category": "Render",
 }
@@ -144,26 +144,16 @@ class OverscanPanel(bpy.types.Panel):
         layout.use_property_split = False
         layout.use_property_decorate = True
 
-        col = layout.column_flow(columns=3, align=True)
-        col.prop(
-            overscan,
-            "overscan_panel",
-            icon="DOWNARROW_HLT" if overscan.overscan_panel else "RIGHTARROW",
-            text="Overscan",
-            emboss=False
-        )
+        layout.prop(overscan, "mode")
 
-        if overscan.overscan_panel:
-            layout.prop(overscan, "mode")
+        if overscan.mode == 'PERCENTAGE':
+            layout.prop(overscan, "percentage")
+        elif overscan.mode == 'PIXELS':
+            layout.prop(overscan, "extra_pixels")
+        else:
+            layout.prop(overscan, "specific_x_resolution")
 
-            if overscan.mode == 'PERCENTAGE':
-                layout.prop(overscan, "percentage")
-            elif overscan.mode == 'PIXELS':
-                layout.prop(overscan, "extra_pixels")
-            else:
-                layout.prop(overscan, "specific_x_resolution")
-
-            layout.operator("render.revert_overscan", icon="LOOP_BACK")
+        layout.operator("render.revert_overscan", icon="LOOP_BACK")
 
 
 
@@ -207,12 +197,6 @@ class OverscanSettings(bpy.types.PropertyGroup):
         min=1,
         update=on_update
     )
-
-    overscan_panel: bpy.props.BoolProperty(
-        name="Overscan",
-        default=True
-    )
-
 
 
 class RevertOverscan(bpy.types.Operator):
